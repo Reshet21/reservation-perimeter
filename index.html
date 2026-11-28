@@ -1248,19 +1248,19 @@ const BIOMES = {
     obst:[3,3,1,1,2], trees:"dead" },
 };
 const MISSIONS = [
-  {id:"mine", name:"Шахта «Азурит»", emoji:"💎", lvl:1, size:24, hangars:3, biome:"waste",
+  {id:"mine", name:"Шахта «Азурит»", emoji:"💎", lvl:1, size:28, hangars:3, biome:"waste",
    desc:"Бандиты засели в штольне и растащили оборудование. Зачисти — «Вектор» заплатит.",
    enemies:["bandit","bandit","miner","bandit"], reward:120},
-  {id:"outskirts", name:"Окраина Резервации", emoji:"🏚️", lvl:2, size:27, hangars:4, biome:"forest",
+  {id:"outskirts", name:"Окраина Резервации", emoji:"🏚️", lvl:2, size:31, hangars:4, biome:"forest",
    desc:"Бандиты грабят караваны новичков в лесу у покосившихся домиков. Обыщи их — есть чем поживиться.",
    enemies:["bandit","bandit","bandit","raider"], reward:160},
-  {id:"roadblock", name:"Блокпост рейдеров", emoji:"🛑", lvl:3, size:30, hangars:4, biome:"industrial",
+  {id:"roadblock", name:"Блокпост рейдеров", emoji:"🛑", lvl:3, size:34, hangars:4, biome:"industrial",
    desc:"Рейдеры перекрыли промзону на подступах к шахтам. Штурмуй блокпост, вскрывай арсеналы.",
    enemies:["raider","raider","bandit","bandit","gunner"], reward:240},
-  {id:"dunes", name:"Солончаки Дикого поля", emoji:"🏜️", lvl:4, size:33, hangars:4, biome:"desert",
+  {id:"dunes", name:"Солончаки Дикого поля", emoji:"🏜️", lvl:4, size:37, hangars:4, biome:"desert",
    desc:"Через пустыню идут караваны «Вектора». Рейдеры бьют из сухих перелесков. Жарко. Опасно.",
    enemies:["raider","stalker","bandit","bandit","raider"], reward:340},
-  {id:"convoy", name:"Конвой «Вектора»", emoji:"🚚", lvl:5, size:36, hangars:6, biome:"waste",
+  {id:"convoy", name:"Конвой «Вектора»", emoji:"🚚", lvl:5, size:40, hangars:6, biome:"waste",
    desc:"Пулемётчики охраняют склады с грузом. Огромная территория, полно ангаров и укрытий.",
    enemies:["gunner","raider","stalker","gunner","bandit","raider","gunner"], reward:520},
 ];
@@ -2643,8 +2643,8 @@ function deployPvp(){
 }
 function startPvpBattle(){
   const {stake,naked,hostName,rating,units:n}=pvpCtx;
-  /* размер арены растёт с режимом: 1x1 — 24, 2x2 — 27, 4x4 — 31; биом случайный */
-  const sz=n===1?24:n===2?27:31;
+  /* размер арены растёт с режимом: 1x1 — 28, 2x2 — 32, 4x4 — 36; биом случайный */
+  const sz=n===1?28:n===2?32:36;
   const bio=pick(["waste","desert","forest","industrial"]);
   const map=genMap(sz, n===1?2:n===2?3:4, bio);
   const units=[];
@@ -3534,7 +3534,7 @@ function copyPendingCmds(){
    4 стена ангара · 5 пол ангара · 6 дверной проём ·
    7 лут-ящик (✨ можно вскрыть) · 8 вскрытый лут-ящик
    ========================================================= */
-let GRID = 11; // размер текущей карты (24–36, поле выросло вдвое)
+let GRID = 11; // размер текущей карты (28–40; больше карта, чтобы 15/14/17 ОД не перекрывали полкарты)
 let B_BIOME = "waste"; // текущий биом карты
 const BLOCK_MOVE = new Set([1,2,3,4,7,8,9]);  // непроходимые (9 — дерево)
 const BLOCK_SIGHT = new Set([1,2,3,4,7,9]);   // заслоняют обзор (вскрытый ящик — низкий)
@@ -3558,7 +3558,7 @@ function blog(msg){
 }
 
 function startBattle(mission, squadIds){
-  const map = genMap(mission.size||24, mission.hangars, mission.biome);
+  const map = genMap(mission.size||28, mission.hangars, mission.biome);
   const units = [];
   const squad = S.roster.filter(m=>squadIds.includes(m.id));
   const pSpawns = freeCellsNear(map, 1, GRID-2, squad.length);
@@ -3621,7 +3621,7 @@ function startBattle(mission, squadIds){
    biome: waste | desert | forest | industrial — меняет землю, декор,
    набор препятствий и облик построек (в лесу — деревянные домики). */
 function genMap(size, hangars, biome){
-  GRID = size || 24;
+  GRID = size || 28;
   B_BIOME = BIOMES[biome] ? biome : "waste";
   const bio = BIOMES[B_BIOME];
   const nh = hangars!==undefined ? hangars : 1+Math.floor(GRID/8);
@@ -3791,8 +3791,8 @@ function reachable(u){
   while(pq.length){
     pq.sort((a,b)=>a.c-b.c);
     const cur=pq.shift();
-    /* ортогональный шаг — 1 ОД, диагональ — 2 ОД: за ход карту не перебежать */
-    const dirs=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,2],[1,-1,2],[-1,1,2],[-1,-1,2]];
+    /* ортогональный шаг — 1 ОД, диагональ — 1 ОД: 1 клетка = 1 шаг */
+    const dirs=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1],[1,-1,1],[-1,1,1],[-1,-1,1]];
     for(const[dx,dy,dc]of dirs){
       const nx=cur.x+dx,ny=cur.y+dy,nc=cur.c+dc;
       if(nc>u.ap)continue;
@@ -4451,7 +4451,7 @@ function surrender(){
 
 /* --- ИИ v2: BFS-поиск пути, фокус-огонь, гранаты/аптечки, обход укрытий --- */
 const AI_DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-function aiDirCost(dx,dy){return (dx&&dy)?2:1;} /* диагональ — 2 ОД */
+function aiDirCost(dx,dy){return 1;} /* 1 клетка = 1 шаг; диагональ — 1 ОД */
 /* первый шаг кратчайшего пути к (tx,ty); если клетка занята — идём к свободному соседу */
 function aiPathNear(e,tx,ty){
   let gx=tx,gy=ty;
