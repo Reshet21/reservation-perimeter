@@ -1710,7 +1710,8 @@ async function splashCheckConfirm(){
     const balances = await window.anWallet.getBalance(info.walletAddress);
     const conn = { walletName: info.walletName, walletAddress: info.walletAddress,
       profileAddress: info.profileAddress||"", balances,
-      verified: !!info.verified, connectedAt: Date.now() };
+      verified: !!info.verified, connectedAt: Date.now(),
+      sessionId: sess.sessionId, description: sess.description, sessionState: info.sessionState||"" };
     try{
       const prev = getStoredSession();
       if(prev && prev.walletAddress && prev.walletAddress !== conn.walletAddress){
