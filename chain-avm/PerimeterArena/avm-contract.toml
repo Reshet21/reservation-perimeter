@@ -1,0 +1,130 @@
+[descriptor]
+execution_mode = "message_isolated"
+state_schema_id = "6172656e61000000000000000000000000000000000000000000000000000000"
+owner_key_offset = 0
+
+[abi]
+state_root_type_id = 1
+
+[build]
+stack_bytes = 8192
+arena_bytes = 131072
+max_memory_bytes = 393216
+
+[[abi.types]]
+id = 1
+kind = "bytes"
+name = "perimeter_arena_state"
+
+[[abi.types]]
+id = 2
+kind = "bytes"
+name = "args"
+
+[[abi.methods]]
+name = "arena.create_room"
+input_type_id = 2
+
+[[abi.methods]]
+name = "arena.join_room"
+input_type_id = 2
+
+[[abi.methods]]
+name = "arena.cancel_room"
+input_type_id = 2
+
+[[abi.methods]]
+name = "arena.timeout_room"
+input_type_id = 2
+
+[[abi.methods]]
+name = "arena.commit_result"
+input_type_id = 2
+
+[[abi.methods]]
+name = "arena.get_room"
+input_type_id = 2
+
+[[abi.methods]]
+name = "arena.get_arena_stats"
+
+
+[[abi.errors]]
+status_code = 1100
+name = "not_owner"
+message = "only contract owner may call"
+
+[[abi.errors]]
+status_code = 1101
+name = "not_signed"
+message = "caller required"
+
+[[abi.errors]]
+status_code = 1102
+name = "constructor_pubkey_zero"
+message = "owner key must be nonzero"
+
+[[abi.errors]]
+status_code = 1200
+name = "insufficient_shell"
+message = "SHELL extra[currency_id=2] < stake"
+
+[[abi.errors]]
+status_code = 1201
+name = "invalid_mode"
+message = "mode must be 1, 2 or 4"
+
+[[abi.errors]]
+status_code = 1202
+name = "room_not_open"
+message = "room state not open"
+
+[[abi.errors]]
+status_code = 1203
+name = "room_not_in_battle"
+message = "room state not in battle"
+
+[[abi.errors]]
+status_code = 1204
+name = "is_host"
+message = "host cannot join own room"
+
+[[abi.errors]]
+status_code = 1205
+name = "not_host"
+message = "only host may cancel"
+
+[[abi.errors]]
+status_code = 1206
+name = "not_participant"
+message = "caller is not host or guest"
+
+[[abi.errors]]
+status_code = 1207
+name = "invalid_winner"
+message = "winner must be host or guest"
+
+[[abi.errors]]
+status_code = 1208
+name = "timeout_not_reached"
+message = "deadline not passed"
+
+[[abi.errors]]
+status_code = 1209
+name = "invalid_args"
+message = "malformed args"
+
+[[abi.errors]]
+status_code = 1210
+name = "invalid_state"
+message = "state malformed"
+
+[[abi.errors]]
+status_code = 1211
+name = "unknown_method"
+message = "not in PerimeterArena ABI"
+
+[[abi.errors]]
+status_code = 1212
+name = "invalid_room"
+message = "unknown room id"

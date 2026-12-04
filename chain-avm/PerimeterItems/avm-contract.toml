@@ -1,0 +1,142 @@
+[descriptor]
+execution_mode = "message_isolated"
+state_schema_id = "6974656d73000000000000000000000000000000000000000000000000000000"
+owner_key_offset = 0
+
+[abi]
+state_root_type_id = 1
+
+[build]
+stack_bytes = 8192
+arena_bytes = 131072
+max_memory_bytes = 393216
+
+[[abi.types]]
+id = 1
+kind = "bytes"
+name = "perimeter_items_state"
+
+[[abi.types]]
+id = 2
+kind = "bytes"
+name = "args"
+
+# ---- methods (snake_case; ids = blake3(name)[:8] LE) ----
+[[abi.methods]]
+name = "items.set_npc_price"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.mint_item"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.npc_buy"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.list_item"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.unlist"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.buy"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.transfer_item"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.get_balance"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.get_npc_price"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.get_listing"
+input_type_id = 2
+
+[[abi.methods]]
+name = "items.get_market_stats"
+
+# ---- errors (AVM >= 1000; Solidity 100/101/102 -> 1100/1101/1102; 20x -> 12xx) ----
+[[abi.errors]]
+status_code = 1100
+name = "not_owner"
+message = "only contract owner may call"
+
+[[abi.errors]]
+status_code = 1101
+name = "not_signed"
+message = "caller required"
+
+[[abi.errors]]
+status_code = 1102
+name = "constructor_pubkey_zero"
+message = "owner key must be nonzero"
+
+[[abi.errors]]
+status_code = 1200
+name = "insufficient_shell"
+message = "SHELL extra[currency_id=2] < total"
+
+[[abi.errors]]
+status_code = 1201
+name = "insufficient_items"
+message = "item count < amount"
+
+[[abi.errors]]
+status_code = 1202
+name = "invalid_amount"
+message = "amount must be > 0 / <= required"
+
+[[abi.errors]]
+status_code = 1203
+name = "listing_inactive"
+message = "listing not active"
+
+[[abi.errors]]
+status_code = 1204
+name = "not_seller"
+message = "only seller may unlist"
+
+[[abi.errors]]
+status_code = 1205
+name = "invalid_lid"
+message = "unknown listing id"
+
+[[abi.errors]]
+status_code = 1206
+name = "overflow"
+message = "u64 overflow"
+
+[[abi.errors]]
+status_code = 1207
+name = "not_for_sale"
+message = "npc price not set"
+
+[[abi.errors]]
+status_code = 1208
+name = "invalid_price"
+message = "price must be > 0"
+
+[[abi.errors]]
+status_code = 1209
+name = "invalid_state"
+message = "state malformed"
+
+[[abi.errors]]
+status_code = 1210
+name = "invalid_args"
+message = "malformed args"
+
+[[abi.errors]]
+status_code = 1211
+name = "unknown_method"
+message = "not in PerimeterItems ABI"

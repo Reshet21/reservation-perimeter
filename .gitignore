@@ -1,13 +1,37 @@
-# СЕКРЕТЫ — никогда не коммитить!
+# ---- secrets: NEVER commit ----
+*.key
+**/owner.key
+**/package-owner.key
+*.keys.json
+**/keys.json
 chain/keys.json
 chain/*.keys.json
 chain/deploy.keys.json
-*.keys.json
+*.pem
+*.secret
 
-# зависимости
+# ---- AVM keys / state ----
+developer.state
+*.state
+init.json
+**/init.json
+
+# ---- build artifacts ----
+target/
+**/target/
+build/
+dist/
+contract.wasm
+contract.acab
+contract.descriptor
+
+# ---- backups / temp ----
+*.bak
+*.orig
+*.tmp
+*~
+
+# ---- node / os ----
 node_modules/
-
-# мусор редакторов/системы
 .DS_Store
 .directory
-*~

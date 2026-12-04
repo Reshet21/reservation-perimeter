@@ -1,0 +1,135 @@
+[descriptor]
+execution_mode = "message_isolated"
+# 32-byte id; arbitrary stable value for this contract's schema.
+state_schema_id = "70726f66696c6573000000000000000000000000000000000000000000000000"
+# owner ed25519 key lives at the start of account data; every full replace keeps it.
+owner_key_offset = 0
+
+[abi]
+state_root_type_id = 1
+
+# NOT measured by resource tests; explicit estimates to satisfy deployment build.
+# Real numbers should come from `avm-contract-build` resource measurement before prod.
+[build]
+stack_bytes = 8192
+arena_bytes = 131072
+max_memory_bytes = 393216
+
+[[abi.types]]
+id = 1
+kind = "bytes"
+name = "perimeter_profiles_state"
+
+# raw byte args (NOT json); exact layouts documented in src/lib.rs
+[[abi.types]]
+id = 2
+kind = "bytes"
+name = "nick"
+
+[[abi.types]]
+id = 3
+kind = "bytes"
+name = "wallet_addr"
+
+[[abi.types]]
+id = 4
+kind = "bytes"
+name = "save_blob"
+
+[[abi.types]]
+id = 5
+kind = "bytes"
+name = "report_battle_args"
+
+[[abi.types]]
+id = 6
+kind = "fixed_bytes"
+name = "player_key"
+len = 32
+
+[[abi.types]]
+id = 7
+kind = "bytes"
+name = "get_players_args"
+
+[[abi.methods]]
+name = "perimeter.create_profile"
+input_type_id = 2
+
+[[abi.methods]]
+name = "perimeter.bind_wallet"
+input_type_id = 3
+
+[[abi.methods]]
+name = "perimeter.save_game"
+input_type_id = 4
+
+[[abi.methods]]
+name = "perimeter.report_battle"
+input_type_id = 5
+
+[[abi.methods]]
+name = "perimeter.get_profile"
+input_type_id = 6
+
+[[abi.methods]]
+name = "perimeter.get_players"
+input_type_id = 7
+
+[[abi.methods]]
+name = "perimeter.get_save"
+input_type_id = 6
+
+[[abi.methods]]
+name = "perimeter.get_stats"
+
+# ---- status codes (mirror Solidity) ----
+[[abi.errors]]
+status_code = 1100
+name = "constructor_pubkey_zero"
+message = "owner key must be nonzero"
+
+[[abi.errors]]
+status_code = 1101
+name = "not_signed"
+message = "message must be signed / caller required"
+
+[[abi.errors]]
+status_code = 1102
+name = "profile_not_found"
+message = "profile does not exist"
+
+[[abi.errors]]
+status_code = 1103
+name = "battle_hash_zero"
+message = "battleHash must be nonzero"
+
+[[abi.errors]]
+status_code = 1104
+name = "battle_replay"
+message = "same battleHash already accepted"
+
+[[abi.errors]]
+status_code = 1105
+name = "wallet_len"
+message = "walletAddr length must be 8..=256"
+
+[[abi.errors]]
+status_code = 1106
+name = "save_too_long"
+message = "save blob must be <= 32768 bytes"
+
+[[abi.errors]]
+status_code = 1107
+name = "invalid_args"
+message = "malformed method arguments"
+
+[[abi.errors]]
+status_code = 1108
+name = "invalid_state"
+message = "contract state is malformed"
+
+[[abi.errors]]
+status_code = 1109
+name = "unknown_method"
+message = "method is not part of the PerimeterProfiles ABI"
