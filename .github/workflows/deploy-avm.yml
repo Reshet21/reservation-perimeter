@@ -1,0 +1,96 @@
+name: Deploy AVM Contracts to Shellnet
+
+# Pure-SHELL Rust-AVM (Acki Nacki AVM SDK 0.6.8). NO TVM sold/tvm-cli/gosh/Multisig/credits.
+# `avm-contract-sdk` is NOT on crates.io: checkout gosh-sh/avm-sdk as sibling `avm-sdk`.
+# Requires GitHub secrets: AVM_DEPLOY_KEY, AVM_PACKAGE_OWNER_KEY, GH_TOKEN (for avm-sdk release).
+# NOTE: network-deploy needs a FUNDED owner key on Shellnet (shellnet.mint test SHELL).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AVM_SDK_HOME: ${{ github.workspace }}/avm-sdk
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: avm-dev-11451d4a83c8-sdk-072352bac1c6
+      AVM_NODE: http://94.156.178.12:8602
+      AVM_PROFILE_REL: current/profiles/wasmtime-release-profile.v1
+      SHELL_MINTER: 51f87c509122d9596d67f96e05f84bfdeb506ffa7cd70426a2d9109be3409896
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: reservation-perimeter
+
+      # sibling checkout so `avm-contract-sdk = { path = "../../avm-sdk/crates/avm-contract-sdk" }` resolves
+      - uses: actions/checkout@v4
+        with:
+          repository: gosh-sh/avm-sdk
+          path: avm-sdk
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.99.1
+          targets: wasm32-unknown-unknown
+
+      - name: install jq + gh
+        run: sudo apt-get update && sudo apt-get install -y jq gh
+
+      - name: install AVM SDK 0.6.8
+        working-directory: avm-sdk
+        run: |
+          sh ./scripts/install.sh "${RELEASE_TAG}"
+          echo "${HOME}/.local/bin" >> "$GITHUB_PATH"
+
+      - name: restore keys (never printed)
+        working-directory: reservation-perimeter
+        run: |
+          echo '${{ secrets.AVM_DEPLOY_KEY }}' > owner.key
+          echo '${{ secrets.AVM_PACKAGE_OWNER_KEY }}' > package-owner.key
+          chmod 600 owner.key package-owner.key
+
+      - name: cargo test (all three)
+        working-directory: reservation-perimeter
+        run: |
+          for C in PerimeterProfiles PerimeterItems PerimeterArena; do
+            cargo +1.99.1 test --manifest-path "chain-avm/$C/Cargo.toml"
+          done
+
+      - name: avm-contract-build (all three)
+        working-directory: reservation-perimeter
+        run: |
+          export AVM_SDK_HOME="${{ env.AVM_SDK_HOME }}"
+          for C in PerimeterProfiles PerimeterItems PerimeterArena; do
+            env RUSTUP_TOOLCHAIN=1.99.1 avm-contract-build build --manifest-path "chain-avm/$C/Cargo.toml"
+          done
+
+      # Per-contract `path="../../avm-sdk"` expects avm-sdk sibling of reservation-perimeter; adjust CARGO to workspace.
+      - name: network-deploy (Shellnet-AVM; 3-phase; funded owner key required)
+        working-directory: reservation-perimeter
+        run: |
+          PROFILE="${HOME}/.local/share/avm-sdk/current/profiles/wasmtime-release-profile.v1"
+          [ -f "${{ env.AVM_SDK_HOME }}/current/profiles/wasmtime-release-profile.v1" ] && PROFILE="${{ env.AVM_SDK_HOME }}/current/profiles/wasmtime-release-profile.v1"
+          for C in PerimeterProfiles PerimeterItems PerimeterArena; do
+            ART="chain-avm/$C/target/avm"
+            SALT=$(printf '%s' "$C" | xxd -p -c 256)
+            # quote -> funded by operator (shellnet.mint) -> deploy is operator's responsibility; see network.md
+            avm-local-stand network-deploy --endpoint "$AVM_NODE" --wasmtime-profile "$PROFILE" \
+              --key owner.key --package-owner-key package-owner.key \
+              --wasm "$ART/contract.wasm" --acab "$ART/contract.acab" --descriptor "$ART/contract.descriptor" \
+              --salt-hex "$SALT" --init-json null --fuel-fee-shells 100000 \
+              --quote-address | tee "quote_$C.json"
+          done
+          echo "Quote addresses printed. Fund via shellnet.mint then re-run deploy (not auto-funded here)."
+
+      - name: upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: avm-contracts
+          path: reservation-perimeter/chain-avm/*/target/avm/
+          retention-days: 30
