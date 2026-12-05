@@ -1,0 +1,15 @@
+[package]
+name = "perimeter-frontend"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pure-Rust → wasm32-unknown-unknown frontend slice for RESERVATION: PERIMETER. No wasm-bindgen, no JS framework, no external crates. Migration step 1; full game port NOT done."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# Intentionally none. Pure std. No wasm-bindgen; tiny JS glue in index.html.
+
+[profile.release]
+panic = "abort"
