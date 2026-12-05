@@ -1,0 +1,14 @@
+[package]
+name = "sync-avm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pure-Rust CLI for Reservation: Perimeter on Acki Nacki AVM (Core-WASM V2). Replaces chain-avm/sync-avm.mjs (Node). No TVM SDK. No secrets printed."
+
+[[bin]]
+name = "sync-avm"
+path = "src/main.rs"
+
+[dependencies]
+# Intentionally none. Pure std. kind="bytes" args are 0x-hex; method_id=blake3(name)[:8] LE
+# is computed by `avm-local-stand`, which we shell out to. No Node, no npm, no network crates.
