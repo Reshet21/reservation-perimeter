@@ -23,7 +23,7 @@
     li('shell_currency_id = ' + x.shell_currency_id());
     li('has_in_game_credits = ' + x.has_in_game_credits());
     li('move_ap_cost(1,1) = ' + x.move_ap_cost(1, 1) + '; move_ap_cost(1,0) = ' + x.move_ap_cost(1, 0));
-    li('rating_delta(win) = ' + x.rating_delta(1) + '; rating_delta(loss) = ' + x.rating_delta(0));
+    li('rating_delta(win) = ' + x.rating_delta(1, 0) + '; rating_delta(loss) = ' + x.rating_delta(0, 0));
   } catch (e) {
     out.textContent = 'WASM load error (not hiding): ' + (e && e.message ? e.message : String(e));
   }
